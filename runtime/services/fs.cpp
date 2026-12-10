@@ -664,6 +664,16 @@ static void create_mii_database(const std::string &dir) {
     LOG("[fs] created Mii Maker's database in shared extdata F000000B (one Mii)\n");
 }
 
+// Empty user block list (ubll.lst, 0x2EE0 = 12,000 zeroed bytes) in F000000B.
+static void create_ubll(const std::string &dir) {
+    std::vector<u8> ubll(0x2EE0, 0);
+    if (FILE *f = fopen((dir + "/ubll.lst").c_str(), "wb")) {
+        fwrite(ubll.data(), 1, ubll.size(), f);
+        fclose(f);
+    }
+    LOG("[fs] created empty ubll.lst in shared extdata F000000B\n");
+}
+
 // ---- fs:USER
 struct FsUser : Service {
     using Service::Service;
@@ -697,6 +707,9 @@ struct FsUser : Service {
                 }
                 if (!fsys::exists(a.host + "/CFL_DB.dat")) {
                     create_mii_database(a.host);
+                }
+                if (!fsys::exists(a.host + "/ubll.lst")) {
+                    create_ubll(a.host);
                 }
             }
             if (!fsys::exists(a.host)) {
